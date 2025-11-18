@@ -1,0 +1,19 @@
+WORKER_IP="127.0.0.1"
+REMOTE_TMP="/tmp"
+
+SOURCE=$1
+BASE=$(basename "$SOURCE" .c)
+PREPROCESSED="${BASE}.i"
+OBJECT="${BASE}.o"
+
+echo "Processing $SOURCE..."
+
+gcc -E "$SOURCE" -o "$PREPROCESSED"
+
+scp -q "$PREPROCESSED" $(whoami)@$WORKER_IP:$REMOTE_TMP/$PREPROCESSED
+
+ssh $(whoami)@$WORKER_IP "gcc -c $REMOTE_TMP/$PREPROCESSED -o $REMOTE_TMP/$OBJECT"
+
+scp -q $(whoami)@$WORKER_IP:$REMOTE_TMP/$OBJECT ./$OBJECT
+
+rm "$PREPROCESSED"
